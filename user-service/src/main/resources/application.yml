@@ -1,0 +1,85 @@
+# ════════════════════════════════════════════════════════════
+# application.yml — Base configuration (all profiles inherit this)
+# Profile-specific files OVERRIDE these values
+# ════════════════════════════════════════════════════════════
+
+spring:
+  application:
+    name: user-service       # Used by Eureka, logs, and tracing
+
+  # Active profile — override via: java -jar app.jar --spring.profiles.active=prod
+  # Or environment variable: SPRING_PROFILES_ACTIVE=prod
+  profiles:
+    active: dev              # Default to dev locally
+
+  # JPA / Hibernate Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/user_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      # 'validate' in prod — NEVER 'create-drop' in production!
+      # Dev: 'update' — auto-updates schema
+      # Prod: 'validate' — just checks schema matches entities
+      ddl-auto: update
+    show-sql: false          # Override to true in dev profile
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true     # Pretty-prints SQL in logs
+
+  # Jackson (JSON serialization)
+  jackson:
+    default-property-inclusion: non_null  # Don't serialize null fields
+    serialization:
+      write-dates-as-timestamps: false     # Use ISO-8601 date strings
+
+# Server Configuration
+server:
+  port: 8081
+  forward-headers-strategy: framework
+  servlet:
+    context-path: /         # Root context
+  error:
+    include-message: always  # Include error messages in responses
+    include-binding-errors: always
+
+# Actuator — expose endpoints for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, env
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Application metadata (shown in /actuator/info)
+info:
+  app:
+    name: User Service
+    version: 1.0.0
+    description: Manages user registration and profiles
+
+# Logging configuration
+logging:
+  level:
+    com.enterprise.userservice: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+springdoc:
+  packages-to-scan: com.enterprise.userservice.controller
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

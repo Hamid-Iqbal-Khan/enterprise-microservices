@@ -1,0 +1,68 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/users/**, /user-service/v3/api-docs/**
+          filters:
+            - RewritePath=/user-service/(?<path>.*), /${path}
+            - PreserveHostHeader
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/v1/orders/**, /order-service/v3/api-docs/**
+          filters:
+            - RewritePath=/order-service/(?<path>.*), /${path}
+            - PreserveHostHeader
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payments/**, /payment-service/v3/api-docs/**
+          filters:
+            - RewritePath=/payment-service/(?<path>.*), /${path}
+            - PreserveHostHeader
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User Service
+        url: /user-service/v3/api-docs
+      - name: Order Service
+        url: /order-service/v3/api-docs
+      - name: Payment Service
+        url: /payment-service/v3/api-docs
+    use-root-path: true
+  api-docs:
+    resolve-schema-properties: true
+  gateway:
+    discovery:
+      enabled: true
+    routes:
+      - user-service
+      - order-service
+      - payment-service
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

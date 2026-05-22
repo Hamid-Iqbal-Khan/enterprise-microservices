@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- ════════════════════════════════════════════════════
+         PARENT: Spring Boot BOM (Bill of Materials)
+         WHY: Inherits curated, compatible dependency versions.
+         You never have to manually specify versions for
+         Spring Boot starters — they're all pre-aligned.
+         ════════════════════════════════════════════════════ -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.4.3</version>  <!-- Latest stable Spring Boot 3.4.x -->
+		<relativePath/>
+	</parent>
+
+	<!-- ════════════════════════════════════════════════════
+         PROJECT COORDINATES
+         groupId   → Your organization's reverse domain
+         artifactId → This is the root/parent artifact
+         version   → All child modules inherit this version
+         packaging → 'pom' because this is not deployable itself
+         ════════════════════════════════════════════════════ -->
+	<groupId>com.enterprise</groupId>
+	<artifactId>enterprise-microservices</artifactId>
+	<version>1.0.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>Enterprise Microservices Platform</name>
+	<description>Production-grade microservices architecture</description>
+
+	<!-- ════════════════════════════════════════════════════
+         MODULES: Child services Maven will manage
+         Order matters for build sequence resolution
+         ════════════════════════════════════════════════════ -->
+	<modules>
+		<module>eureka-server</module>
+		<module>api-gateway</module>
+		<module>user-service</module>
+		<module>order-service</module>
+		<module>payment-service</module>
+	</modules>
+
+	<!-- ════════════════════════════════════════════════════
+         PROPERTIES: Centralized version management
+         WHY: Change Java version in ONE place, applies to all
+         ════════════════════════════════════════════════════ -->
+	<properties>
+		<java.version>21</java.version>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<argLine>-Dlombok.disableConfig=true -Dlombok.permit.Unsafe=true</argLine>
+
+		<!-- Dependency versions — managed centrally -->
+		<lombok.version>1.18.46</lombok.version>
+		<spring-cloud.version>2024.0.0</spring-cloud.version>
+		<mapstruct.version>1.6.3</mapstruct.version>
+		<springdoc.version>2.8.6</springdoc.version>
+	</properties>
+
+	<!-- ════════════════════════════════════════════════════
+         DEPENDENCY MANAGEMENT
+         WHY: Declares versions WITHOUT adding to classpath.
+         Child modules opt-in by declaring the dependency
+         WITHOUT a version tag. This prevents version conflicts.
+         ════════════════════════════════════════════════════ -->
+	<dependencyManagement>
+		<dependencies>
+
+			<!-- Lombok: Eliminates boilerplate (getters/setters/constructors)
+                 WHY: Cleaner code, less noise, focus on business logic -->
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<version>${lombok.version}</version>
+				<scope>provided</scope> <!-- Compile-time only, not in JAR -->
+			</dependency>
+
+			<!-- SpringDoc OpenAPI: Auto-generates Swagger UI
+                 WHY: API documentation is non-negotiable in enterprise -->
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+
+		</dependencies>
+	</dependencyManagement>
+
+	<!-- ════════════════════════════════════════════════════
+         COMMON DEPENDENCIES: Available to ALL child modules
+         Only truly universal dependencies go here
+         ════════════════════════════════════════════════════ -->
+	<dependencies>
+		<!-- Spring Boot Test: JUnit 5, Mockito, MockMvc
+             WHY: Every service needs testing capabilities -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+    </dependencies>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<!-- Spring Boot Maven Plugin: Builds executable fat JARs
+                     WHY: Packages ALL dependencies into one runnable JAR
+                     This is how you deploy to Docker/Kubernetes -->
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<configuration>
+						<!-- Excludes Lombok from final JAR (it's compile-time only) -->
+						<excludes>
+							<exclude>
+								<groupId>org.projectlombok</groupId>
+								<artifactId>lombok</artifactId>
+							</exclude>
+						</excludes>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+
+</project>
